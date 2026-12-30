@@ -17,7 +17,7 @@ import {
 import { BulkSummaryStrip } from "@/components/bulk-analysis/BulkSummaryStrip";
 import {
   ActionButton,
-  DemoNotice,
+  DemoBadge,
   EmptyState,
   SectionHeading,
   SentimentMark,
@@ -29,6 +29,7 @@ import {
   triggerCsvDownload,
 } from "@/lib/csvExport";
 import { cn, formatPercent, generateId, parseCsvLine, truncateText } from "@/lib/utils";
+import { apiConfig } from "@/services/api";
 import { analyzeReview } from "@/services/sentimentService";
 import type { BulkAnalysisItem, SentimentLabel } from "@/types/sentiment";
 
@@ -77,7 +78,7 @@ export default function BulkAnalysisPage() {
 
     if (reviewIdx === -1) {
       setError(
-        'Could not locate a review text column. Include a header such as "review_text" or "review".'
+        'Missing review column. Include a header named "review_text" or "review".'
       );
       return;
     }
@@ -111,7 +112,7 @@ export default function BulkAnalysisPage() {
 
   const handleFile = (file: File) => {
     if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
-      setError("Please upload a valid .csv document.");
+      setError("Please upload a valid .csv file.");
       return;
     }
     setUploadProgress(20);
@@ -140,7 +141,7 @@ export default function BulkAnalysisPage() {
 
   const handleLoadSample = () => {
     const sample = generateSampleBulkCsv();
-    parseCsvText(sample, "festival-sample-reviews.csv");
+    parseCsvText(sample, "sample-reviews.csv");
   };
 
   const handleDownloadTemplate = () => {
@@ -261,353 +262,352 @@ export default function BulkAnalysisPage() {
   }, [items, searchQuery, filterSentiment, sortKey, sortDir]);
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-10 px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
+    <div className="cm-container space-y-8 py-8 sm:py-10">
       <SectionHeading
-        index="02"
-        eyebrow="Document Processing Workspace"
-        title="Bulk CSV Analysis"
-        description="Ingest a structured CSV sheet of movie reviews, inspect parsed rows before execution, analyze every entry in sequence, and export scored results."
+        asPage
+        title="Bulk Analysis"
+        badge={apiConfig.useMock ? <DemoBadge label="Demo Mode" /> : undefined}
         action={
-          <div className="flex flex-wrap gap-2">
+          <>
             <ActionButton variant="outline" size="sm" onClick={handleDownloadTemplate}>
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-4 w-4" />
               <span>Template CSV</span>
             </ActionButton>
             <ActionButton variant="primary" size="sm" onClick={handleLoadSample}>
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              <span>Load Sample Batch</span>
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>Load Sample</span>
             </ActionButton>
-          </div>
+          </>
         }
       />
 
-      <DemoNotice
-        label="Batch Simulation"
-        message="Bulk scoring runs client-side with simulated predictions so you can test CSV parsing, progress indicators, filtering, and export before connecting the Python API."
-      />
+      {/* Upload CSV */}
+      <section className="space-y-4">
+        <h2 className="font-editorial text-[20px] font-medium text-[var(--cm-ink)] sm:text-[22px]">
+          Upload CSV
+        </h2>
 
-      {/* Document drop zone */}
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={handleDrop}
-        className={cn(
-          "relative flex flex-col items-center justify-between gap-6 border border-dashed p-8 transition-colors sm:flex-row sm:p-10",
-          dragging
-            ? "border-[#EAB54A] bg-[var(--cm-amber-tint)]"
-            : "border-[var(--cm-border-strong)] bg-[var(--cm-surface-elevated)]"
-        )}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".csv,text/csv"
-          aria-label="Upload CSV file of movie reviews"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleFile(file);
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
           }}
-        />
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+          className={cn(
+            "flex flex-col items-start justify-between gap-6 border border-dashed p-6 transition-colors sm:flex-row sm:items-center sm:p-8",
+            dragging
+              ? "border-[#EAB54A] bg-[var(--cm-amber-tint)]"
+              : "border-[var(--cm-border-strong)] bg-[var(--cm-surface-elevated)]"
+          )}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Upload CSV file of movie reviews"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleFile(file);
+            }}
+          />
 
-        <div className="flex items-start gap-5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--cm-border-strong)] bg-[var(--cm-surface)] text-[var(--cm-ink)]">
-            <Upload className="h-5 w-5" strokeWidth={1.6} />
-          </div>
-          <div>
-            <p className="font-editorial text-xl font-medium text-[var(--cm-ink)]">
-              {fileName ? fileName : "Drop a CSV dossier here to begin"}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--cm-ink-secondary)]">
-              Accepts UTF-8 <code>.csv</code> files with columns{" "}
-              <code>movie_title</code> (optional) and <code>review_text</code>{" "}
-              (or <code>review</code> / <code>text</code>).
-            </p>
-            {uploadProgress > 0 && (
-              <div className="mt-3 flex items-center gap-3">
-                <div className="h-1 w-48 bg-[var(--cm-border)]">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${uploadProgress}%` }}
-                    className="h-full bg-[#EAB54A]"
-                  />
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--cm-border-strong)] bg-[var(--cm-surface)] text-[var(--cm-ink)]">
+              <Upload className="h-5 w-5" strokeWidth={1.7} />
+            </div>
+            <div>
+              <p className="text-[16px] font-medium text-[var(--cm-ink)]">
+                {fileName ? fileName : "Drop a CSV file here or browse"}
+              </p>
+              <p className="mt-1 text-[14px] text-[var(--cm-ink-secondary)]">
+                Required column: <code className="font-mono text-[var(--cm-ink)]">review_text</code>. Optional: <code className="font-mono text-[var(--cm-ink)]">movie_title</code>.
+              </p>
+              {uploadProgress > 0 && (
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="h-1.5 w-48 bg-[var(--cm-border)]">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${uploadProgress}%` }}
+                      className="h-full bg-[#EAB54A]"
+                    />
+                  </div>
+                  <span className="tabular-nums text-[14px] text-[var(--cm-ink-secondary)]">
+                    {items.length} rows loaded
+                  </span>
                 </div>
-                <span className="tabular-nums text-[11px] text-[var(--cm-muted)]">
-                  Loaded {uploadProgress}% · {items.length} rows parsed
-                </span>
-              </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <ActionButton
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={analyzing}
+            >
+              Choose CSV
+            </ActionButton>
+            {items.length > 0 && (
+              <ActionButton
+                variant="ghost"
+                onClick={handleClear}
+                disabled={analyzing}
+                aria-label="Clear uploaded file"
+              >
+                <Trash2 className="h-4 w-4" />
+              </ActionButton>
             )}
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap gap-2.5">
-          <ActionButton
-            variant="outline"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={analyzing}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 border-l-2 border-[var(--cm-negative)] bg-[var(--cm-negative-tint)] px-4 py-3 text-[14px] text-[var(--cm-negative)]"
           >
-            Choose CSV File
-          </ActionButton>
-          {items.length > 0 && (
-            <ActionButton
-              variant="ghost"
-              onClick={handleClear}
-              disabled={analyzing}
-              aria-label="Clear uploaded batch"
-            >
-              <Trash2 className="h-4 w-4" />
-            </ActionButton>
-          )}
-        </div>
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 border-l-2 border-[#CB5050] bg-[var(--cm-negative-tint)] px-4 py-3 text-xs text-[var(--cm-negative)]"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+      </section>
 
       {items.length === 0 ? (
         <EmptyState
-          icon={<FileSpreadsheet className="h-10 w-10" strokeWidth={1.3} />}
-          title="No CSV Loaded Yet"
-          description="Upload a movie review CSV or click Load Sample Batch above to preview the document-processing pipeline."
+          icon={<FileSpreadsheet className="h-10 w-10" strokeWidth={1.4} />}
+          title="File Preview"
+          description="Upload a CSV file or load the sample batch to preview rows."
           action={
             <ActionButton variant="amber" onClick={handleLoadSample}>
-              Load 6 Sample Reviews
+              Load Sample Reviews
             </ActionButton>
           }
         />
       ) : (
         <div className="space-y-8">
-          {/* Action + progress strip */}
-          <div className="flex flex-col justify-between gap-4 border-y border-[var(--cm-border)] py-5 sm:flex-row sm:items-center">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--cm-muted)] tabular-nums">
-                <span>Batch Progress</span>
-                <span className="text-[var(--cm-ink)]">
-                  {summary.completed} / {summary.total} ({summary.progress}%)
-                </span>
+          {/* File Preview & Actions */}
+          <section className="space-y-5">
+            <div className="flex flex-col justify-between gap-4 border-y border-[var(--cm-border)] py-5 sm:flex-row sm:items-center">
+              <div className="space-y-2">
+                <h2 className="font-editorial text-[20px] font-medium text-[var(--cm-ink)] sm:text-[22px]">
+                  {summary.completed > 0 ? "Analysis Results" : "File Preview"}
+                </h2>
+                <div className="flex items-center gap-3">
+                  <div className="h-2 w-60 max-w-full bg-[var(--cm-surface-sunken)]">
+                    <motion.div
+                      animate={{ width: `${summary.progress}%` }}
+                      transition={{ duration: 0.3 }}
+                      className="h-full bg-[var(--cm-positive)]"
+                    />
+                  </div>
+                  <span className="tabular-nums text-[14px] text-[var(--cm-ink-secondary)]">
+                    {summary.completed} / {summary.total} ({summary.progress}%)
+                  </span>
+                </div>
               </div>
-              <div className="h-1.5 w-64 max-w-full bg-[var(--cm-surface-sunken)]">
-                <motion.div
-                  animate={{ width: `${summary.progress}%` }}
-                  transition={{ duration: 0.3 }}
-                  className="h-full bg-[#32886F]"
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ActionButton
+                  variant="amber"
+                  onClick={handleAnalyzeAll}
+                  disabled={analyzing || summary.completed === summary.total}
+                >
+                  <Play className="h-4 w-4" />
+                  <span>
+                    {analyzing
+                      ? `Analyzing ${summary.completed + 1} / ${summary.total}…`
+                      : summary.completed === summary.total
+                      ? "Completed"
+                      : "Analyze All"}
+                  </span>
+                </ActionButton>
+
+                <ActionButton
+                  variant="outline"
+                  onClick={handleSaveBatch}
+                  disabled={summary.completed === 0 || savedBatch}
+                >
+                  {savedBatch ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 text-[var(--cm-positive)]" />
+                      <span>Saved</span>
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="h-4 w-4" />
+                      <span>Save to History</span>
+                    </>
+                  )}
+                </ActionButton>
+
+                <ActionButton
+                  variant="primary"
+                  onClick={() => exportBulkResultsToCsv(items)}
+                  disabled={summary.completed === 0}
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Export CSV</span>
+                </ActionButton>
+              </div>
+            </div>
+
+            <BulkSummaryStrip
+              total={summary.total}
+              positive={summary.positive}
+              negative={summary.negative}
+              completed={summary.completed}
+              avgConfidence={summary.avgConfidence}
+            />
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative max-w-sm flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--cm-ink-secondary)]" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search movie or review…"
+                  className="w-full rounded-[2px] border border-[var(--cm-border-strong)] bg-[var(--cm-surface-elevated)] py-2.5 pr-3 pl-10 text-[15px] text-[var(--cm-ink)] placeholder:text-[var(--cm-ink-secondary)]/80 focus:border-[#EAB54A] focus:outline-none"
                 />
               </div>
+
+              <div className="flex items-center border border-[var(--cm-border-strong)] p-0.5 text-[14px]">
+                {(["all", "positive", "negative"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setFilterSentiment(option)}
+                    className={cn(
+                      "cursor-pointer px-3.5 py-1.5 font-medium capitalize transition-colors",
+                      filterSentiment === option
+                        ? "bg-[#EAB54A] text-[#151719]"
+                        : "text-[var(--cm-ink-secondary)] hover:text-[var(--cm-ink)]"
+                    )}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <ActionButton
-                variant="amber"
-                onClick={handleAnalyzeAll}
-                disabled={analyzing || summary.completed === summary.total}
-              >
-                <Play className="h-3.5 w-3.5" />
-                <span>
-                  {analyzing
-                    ? `Analyzing ${summary.completed + 1} of ${summary.total}…`
-                    : summary.completed === summary.total
-                    ? "All Reviews Analyzed"
-                    : "Analyze All Reviews"}
-                </span>
-              </ActionButton>
-
-              <ActionButton
-                variant="outline"
-                onClick={handleSaveBatch}
-                disabled={summary.completed === 0 || savedBatch}
-              >
-                {savedBatch ? (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--cm-positive)]" />
-                    <span>Saved to History</span>
-                  </>
-                ) : (
-                  <>
-                    <BookmarkPlus className="h-3.5 w-3.5" />
-                    <span>Save to History</span>
-                  </>
-                )}
-              </ActionButton>
-
-              <ActionButton
-                variant="primary"
-                onClick={() => exportBulkResultsToCsv(items)}
-                disabled={summary.completed === 0}
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Export CSV</span>
-              </ActionButton>
-            </div>
-          </div>
-
-          {/* Horizontal Sentiment Summary Strip */}
-          <BulkSummaryStrip
-            total={summary.total}
-            positive={summary.positive}
-            negative={summary.negative}
-            completed={summary.completed}
-            avgConfidence={summary.avgConfidence}
-          />
-
-          {/* Table controls */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative max-w-sm flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--cm-muted)]" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search film title or review text…"
-                className="w-full border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] py-2 pr-3 pl-9 text-sm text-[var(--cm-ink)] placeholder:text-[var(--cm-muted)] focus:border-[#EAB54A] focus:outline-none"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1 border border-[var(--cm-border)] p-0.5 text-[11px] uppercase tracking-[0.14em]">
-              {(["all", "positive", "negative"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setFilterSentiment(option)}
-                  className={cn(
-                    "cursor-pointer px-3 py-1.5 transition-colors",
-                    filterSentiment === option
-                      ? "bg-[var(--cm-ink)] text-[var(--cm-surface)]"
-                      : "text-[var(--cm-ink-secondary)] hover:text-[var(--cm-ink)]"
-                  )}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Interactive results table */}
-          <div className="overflow-x-auto border border-[var(--cm-border)]">
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--cm-muted)]">
-                  <th className="w-12 px-4 py-3">#</th>
-                  <th className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("movie")}
-                      className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--cm-ink)]"
-                    >
-                      Movie Title
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="px-4 py-3">Review Preview</th>
-                  <th className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("sentiment")}
-                      className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--cm-ink)]"
-                    >
-                      Sentiment
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                  <th className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("confidence")}
-                      className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--cm-ink)]"
-                    >
-                      Confidence
-                      <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--cm-border)]">
-                {filteredItems.map((item, idx) => {
-                  const expanded = expandedId === item.id;
-                  return (
-                    <React.Fragment key={item.id}>
-                      <tr
-                        onClick={() => setExpandedId(expanded ? null : item.id)}
-                        className="cursor-pointer transition-colors hover:bg-[var(--cm-surface-elevated)]"
+            <div className="overflow-x-auto border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)]">
+              <table className="w-full min-w-[760px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[var(--cm-border)] bg-[var(--cm-surface-sunken)] text-[14px] font-medium text-[var(--cm-ink)]">
+                    <th className="w-14 px-4 py-3.5">#</th>
+                    <th className="px-4 py-3.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort("movie")}
+                        className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--cm-amber-ink)]"
                       >
-                        <td className="px-4 py-4 tabular-nums text-xs text-[var(--cm-muted)]">
-                          {String(idx + 1).padStart(2, "0")}
-                        </td>
-                        <td className="px-4 py-4 font-editorial text-base font-medium text-[var(--cm-ink)]">
-                          {item.movieTitle}
-                        </td>
-                        <td className="max-w-md px-4 py-4 text-xs leading-relaxed text-[var(--cm-ink-secondary)]">
-                          {expanded
-                            ? item.reviewText
-                            : truncateText(item.reviewText, 110)}
-                        </td>
-                        <td className="px-4 py-4">
-                          {item.status === "done" && item.result ? (
-                            <SentimentMark sentiment={item.result.sentiment} />
-                          ) : item.status === "processing" ? (
-                            <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--cm-amber-ink)]">
-                              Scoring…
-                            </span>
-                          ) : item.status === "error" ? (
-                            <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--cm-negative)]">
-                              Error
-                            </span>
-                          ) : (
-                            <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--cm-muted)]">
-                              Queued
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-4 text-right tabular-nums text-xs font-medium text-[var(--cm-ink)]">
-                          {item.result ? formatPercent(item.result.confidence) : "—"}
-                        </td>
-                      </tr>
-                      {expanded && item.result && (
-                        <tr className="bg-[var(--cm-surface-sunken)]">
-                          <td colSpan={5} className="px-6 py-4">
-                            <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="mr-1 text-[10px] uppercase tracking-[0.16em] text-[var(--cm-muted)]">
-                                  Drivers:
-                                </span>
-                                {item.result.influentialWords.map((w) => (
-                                  <span
-                                    key={w.word}
-                                    className={cn(
-                                      "border px-2 py-0.5 text-[11px]",
-                                      w.polarity === "positive"
-                                        ? "border-[#32886F]/40 text-[var(--cm-positive)]"
-                                        : "border-[#CB5050]/40 text-[var(--cm-negative)]"
-                                    )}
-                                  >
-                                    {w.word} ({w.weight > 0 ? "+" : ""}
-                                    {w.weight.toFixed(2)})
-                                  </span>
-                                ))}
-                              </div>
-                              <span className="tabular-nums text-[var(--cm-ink-secondary)]">
-                                Pos {formatPercent(item.result.positiveProbability)} · Neg{" "}
-                                {formatPercent(item.result.negativeProbability)}
+                        Movie Name
+                        <ArrowUpDown className="h-3.5 w-3.5" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3.5">Movie Review</th>
+                    <th className="px-4 py-3.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort("sentiment")}
+                        className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--cm-amber-ink)]"
+                      >
+                        Sentiment
+                        <ArrowUpDown className="h-3.5 w-3.5" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort("confidence")}
+                        className="inline-flex cursor-pointer items-center gap-1.5 hover:text-[var(--cm-amber-ink)]"
+                      >
+                        Confidence
+                        <ArrowUpDown className="h-3.5 w-3.5" />
+                      </button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--cm-border)]">
+                  {filteredItems.map((item, idx) => {
+                    const expanded = expandedId === item.id;
+                    return (
+                      <React.Fragment key={item.id}>
+                        <tr
+                          onClick={() => setExpandedId(expanded ? null : item.id)}
+                          className="cursor-pointer transition-colors hover:bg-[var(--cm-surface)]"
+                        >
+                          <td className="px-4 py-4 tabular-nums text-[14px] text-[var(--cm-ink-secondary)]">
+                            {idx + 1}
+                          </td>
+                          <td className="px-4 py-4 text-[15px] font-medium text-[var(--cm-ink)]">
+                            {item.movieTitle}
+                          </td>
+                          <td className="max-w-md px-4 py-4 text-[14px] leading-relaxed text-[var(--cm-ink-secondary)] sm:text-[15px]">
+                            {expanded
+                              ? item.reviewText
+                              : truncateText(item.reviewText, 110)}
+                          </td>
+                          <td className="px-4 py-4">
+                            {item.status === "done" && item.result ? (
+                              <SentimentMark sentiment={item.result.sentiment} />
+                            ) : item.status === "processing" ? (
+                              <span className="text-[14px] font-medium text-[var(--cm-amber-ink)]">
+                                Processing…
                               </span>
-                            </div>
+                            ) : item.status === "error" ? (
+                              <span className="text-[14px] font-medium text-[var(--cm-negative)]">
+                                Error
+                              </span>
+                            ) : (
+                              <span className="text-[14px] text-[var(--cm-ink-secondary)]">
+                                Pending
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-right tabular-nums text-[15px] font-medium text-[var(--cm-ink)]">
+                            {item.result ? formatPercent(item.result.confidence) : "—"}
                           </td>
                         </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        {expanded && item.result && (
+                          <tr className="bg-[var(--cm-surface-sunken)]">
+                            <td colSpan={5} className="px-6 py-4">
+                              <div className="flex flex-wrap items-center justify-between gap-4 text-[14px]">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="mr-1 font-medium text-[var(--cm-ink)]">
+                                    Key Words:
+                                  </span>
+                                  {item.result.influentialWords.map((w) => (
+                                    <span
+                                      key={w.word}
+                                      className={cn(
+                                        "border px-2.5 py-0.5 text-[13px]",
+                                        w.polarity === "positive"
+                                          ? "border-[var(--cm-positive)]/45 text-[var(--cm-positive)]"
+                                          : "border-[var(--cm-negative)]/45 text-[var(--cm-negative)]"
+                                      )}
+                                    >
+                                      {w.word} ({w.weight > 0 ? "+" : ""}
+                                      {w.weight.toFixed(2)})
+                                    </span>
+                                  ))}
+                                </div>
+                                <span className="tabular-nums text-[var(--cm-ink-secondary)]">
+                                  Positive {formatPercent(item.result.positiveProbability)} · Negative{" "}
+                                  {formatPercent(item.result.negativeProbability)}
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
       )}
     </div>

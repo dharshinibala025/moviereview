@@ -25,18 +25,18 @@
   --cm-surface: #f5f3ee;
   --cm-surface-elevated: #faf8f4;
   --cm-surface-sunken: #ece9e1;
-  --cm-ink: #151719;
-  --cm-ink-secondary: #686661;
-  --cm-muted: #858585;
-  --cm-border: #dad7d0;
-  --cm-border-strong: #bdb9b0;
+  --cm-ink: #18181b;
+  --cm-ink-secondary: #52525b;
+  --cm-muted: #52525b;
+  --cm-border: #d5d2ca;
+  --cm-border-strong: #b4b0a7;
   --cm-amber: #eab54a;
-  --cm-amber-ink: #8f6510;
-  --cm-positive: #32886f;
-  --cm-negative: #cb5050;
-  --cm-positive-tint: rgba(50, 136, 111, 0.1);
-  --cm-negative-tint: rgba(203, 80, 80, 0.1);
-  --cm-amber-tint: rgba(234, 181, 74, 0.16);
+  --cm-amber-ink: #805709;
+  --cm-positive: #1f6e56;
+  --cm-negative: #b03030;
+  --cm-positive-tint: rgba(31, 110, 86, 0.1);
+  --cm-negative-tint: rgba(176, 48, 48, 0.1);
+  --cm-amber-tint: rgba(234, 181, 74, 0.18);
   color-scheme: light;
 }
 
@@ -45,17 +45,17 @@
   --cm-surface: #151719;
   --cm-surface-elevated: #1c1f22;
   --cm-surface-sunken: #0f1113;
-  --cm-ink: #f5f3ee;
-  --cm-ink-secondary: #a2a09a;
-  --cm-muted: #858585;
+  --cm-ink: #f5f5f5;
+  --cm-ink-secondary: #b5b5b5;
+  --cm-muted: #b5b5b5;
   --cm-border: #2c3035;
-  --cm-border-strong: #43484f;
+  --cm-border-strong: #464c54;
   --cm-amber: #eab54a;
   --cm-amber-ink: #eab54a;
-  --cm-positive: #3ca385;
-  --cm-negative: #d96262;
-  --cm-positive-tint: rgba(50, 136, 111, 0.18);
-  --cm-negative-tint: rgba(203, 80, 80, 0.18);
+  --cm-positive: #44c49b;
+  --cm-negative: #ef6f6f;
+  --cm-positive-tint: rgba(68, 196, 155, 0.14);
+  --cm-negative-tint: rgba(239, 111, 111, 0.14);
   --cm-amber-tint: rgba(234, 181, 74, 0.14);
   color-scheme: dark;
 }
@@ -68,10 +68,30 @@ body {
   background-color: var(--cm-surface);
   color: var(--cm-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Shared container matching the finalized Navbar width & margins */
+.cm-container {
+  width: 100%;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .cm-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cm-container {
+    padding-inline: 2rem;
+  }
 }
 
 .font-editorial {

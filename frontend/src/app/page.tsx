@@ -2,111 +2,99 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { MovieComparisonChart } from "@/components/charts/MovieComparisonChart";
-import { SentimentBalanceBars } from "@/components/charts/SentimentBalanceBars";
-import { SentimentDistributionRing } from "@/components/charts/SentimentDistributionRing";
-import { SentimentTrendsChart } from "@/components/charts/SentimentTrendsChart";
+import { ArrowRight, CheckCircle2, Cpu, FileText } from "lucide-react";
 import { HeroSection } from "@/components/dashboard/HeroSection";
-import { RecentFilmStrip } from "@/components/dashboard/RecentFilmStrip";
 import { StatsStrip } from "@/components/dashboard/StatsStrip";
-import { DemoNotice, SectionHeading } from "@/components/ui/EditorialPrimitives";
+
+const STEPS = [
+  {
+    number: "Step 1",
+    title: "Enter a Review",
+    description: "Paste any movie review text.",
+    icon: FileText,
+  },
+  {
+    number: "Step 2",
+    title: "TF-IDF & Logistic Regression",
+    description: "Clean, vectorize, and classify sentiment.",
+    icon: Cpu,
+  },
+  {
+    number: "Step 3",
+    title: "Instant Mood Result",
+    description: "Get Positive/Negative prediction with confidence score.",
+    icon: CheckCircle2,
+  },
+];
 
 export default function OverviewPage() {
   return (
     <div>
-      {/* Full-bleed editorial hero */}
       <HeroSection />
-
-      {/* Horizontal statistical strip divided by thin vertical lines */}
       <StatsStrip />
 
-      {/* Main editorial analytics body */}
-      <div className="mx-auto max-w-[1380px] space-y-14 px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
-        <DemoNotice
-          label="Preview Workspace"
-          message="Displayed statistics and sentiment predictions use curated mock data persisted locally in your browser. Model accuracy reflects a mock evaluation benchmark until the live Python backend is connected."
-        />
-
-        {/* Asymmetrical Analytics Section */}
-        <section aria-label="Sentiment analytics overview" className="space-y-8">
-          <SectionHeading
-            index="01"
-            eyebrow="Editorial Analytics"
-            title="Critical Reception & Polarity"
-            description="An asymmetrical look at how film sentiment distributes across the corpus, shifts over time, and concentrates across individual releases."
-            action={
-              <Link
-                href="/bulk-analysis"
-                className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--cm-ink)] transition-colors hover:text-[var(--cm-amber-ink)]"
-              >
-                <span>Analyze CSV Batch</span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </Link>
-            }
-          />
-
-          {/* Row A: 5 / 7 asymmetrical split */}
-          <div className="grid grid-cols-1 gap-10 border-b border-[var(--cm-border)] pb-12 lg:grid-cols-12 lg:gap-0">
-            <div className="lg:col-span-5 lg:border-r lg:border-[var(--cm-border)] lg:pr-10">
-              <SentimentDistributionRing />
-            </div>
-            <div className="lg:col-span-7 lg:pl-10">
-              <SentimentTrendsChart />
-            </div>
-          </div>
-
-          {/* Row B: 7 / 5 asymmetrical split */}
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-0">
-            <div className="lg:col-span-7 lg:border-r lg:border-[var(--cm-border)] lg:pr-10">
-              <MovieComparisonChart />
-            </div>
-            <div className="lg:col-span-5 lg:pl-10">
-              <SentimentBalanceBars />
-            </div>
-          </div>
-        </section>
-
-        {/* Editorial Film Feature Interlude */}
-        <section className="grid grid-cols-1 items-center gap-8 border-y border-[var(--cm-border)] py-10 lg:grid-cols-12">
-          <div className="overflow-hidden border border-[var(--cm-border)] lg:col-span-5">
-            <img
-              src="/images/film-loupe.jpg"
-              alt="Vintage 35mm film strips and brass loupe on dark matte slate"
-              className="aspect-[16/9] w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-            />
-          </div>
-          <div className="space-y-4 lg:col-span-7 lg:pl-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--cm-amber-ink)]">
-              02 · Closer Inspection
-            </p>
-            <h2 className="font-editorial text-2xl font-medium leading-snug text-[var(--cm-ink)] sm:text-3xl">
-              From single-sentence impressions to full festival dispatches.
+      <div className="cm-container space-y-16 py-14 sm:py-20">
+        {/* How It Works */}
+        <section aria-label="How it works" className="space-y-8">
+          <div className="space-y-1.5">
+            <h2 className="font-editorial text-[24px] font-medium leading-snug tracking-[-0.015em] text-[var(--cm-ink)] sm:text-[28px]">
+              How It Works
             </h2>
-            <p className="max-w-xl text-sm leading-relaxed text-[var(--cm-ink-secondary)]">
-              Inspect word-level polarity contributions inside the split-screen
-              Sentiment Analyzer, or upload a CSV dataset to score dozens of
-              audience reviews in one document-processing session.
+            <p className="text-[15px] text-[var(--cm-ink-secondary)] sm:text-[16px]">
+              Three simple steps from raw review text to sentiment prediction.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link
-                href="/analyzer"
-                className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--cm-ink)] bg-[var(--cm-ink)] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] text-[var(--cm-surface)] transition-opacity hover:opacity-90"
-              >
-                Open Analyzer Studio
-              </Link>
-              <Link
-                href="/model-insights"
-                className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--cm-border-strong)] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] text-[var(--cm-ink)] transition-colors hover:border-[var(--cm-ink)]"
-              >
-                Inspect Pipeline
-              </Link>
-            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div
+                  key={step.number}
+                  className="flex flex-col gap-4 border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] p-6 sm:p-7"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center border border-[var(--cm-border-strong)] text-[#EAB54A]">
+                      <Icon className="h-5 w-5" strokeWidth={1.6} />
+                    </div>
+                    <span className="text-[13px] font-medium text-[var(--cm-ink-secondary)]">
+                      {step.number}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h3 className="font-editorial text-[20px] font-medium text-[var(--cm-ink)]">
+                      {step.title}
+                    </h3>
+                    <p className="text-[15px] leading-relaxed text-[var(--cm-ink-secondary)]">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
-        {/* Film-strip recently analyzed reviews */}
-        <RecentFilmStrip />
+        {/* Call to Action */}
+        <section
+          aria-label="Get started"
+          className="flex flex-col items-center justify-center border-t border-[var(--cm-border)] pt-14 text-center sm:pt-16"
+        >
+          <h2 className="font-editorial text-[28px] font-medium tracking-[-0.02em] text-[var(--cm-ink)] sm:text-[34px]">
+            Ready to test the model?
+          </h2>
+          <p className="mt-2.5 max-w-md text-[15px] text-[var(--cm-ink-secondary)] sm:text-[16px]">
+            Enter any movie review and get an instant sentiment prediction.
+          </p>
+          <Link
+            href="/analyzer"
+            className="mt-7 inline-flex items-center gap-2 rounded-[2px] border border-[#EAB54A] bg-[#EAB54A] px-6 py-3 text-[15px] font-medium text-[#151719] transition-colors hover:bg-[#f0c05f] sm:text-[16px]"
+          >
+            <span>Analyze a Review</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+          </Link>
+        </section>
       </div>
     </div>
   );

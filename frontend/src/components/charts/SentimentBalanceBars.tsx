@@ -25,23 +25,17 @@ export function SentimentBalanceBars() {
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="flex items-baseline justify-between border-b border-[var(--cm-border)] pb-3">
-        <div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--cm-muted)]">
-            Plate 04 · Polarity Ratio
-          </p>
-          <h3 className="mt-1 font-editorial text-xl font-medium text-[var(--cm-ink)]">
-            Positive &amp; Negative Bars
-          </h3>
-        </div>
-        <span className="tabular-nums text-[11px] uppercase tracking-[0.14em] text-[var(--cm-muted)]">
-          n = {stats.total}
+        <h3 className="font-editorial text-[20px] font-medium text-[var(--cm-ink)] sm:text-[22px]">
+          Sentiment Balance
+        </h3>
+        <span className="tabular-nums text-[14px] text-[var(--cm-ink-secondary)]">
+          {stats.total} reviews
         </span>
       </div>
 
-      <div className="my-6 space-y-7">
-        {/* Combined split bar */}
+      <div className="my-6 space-y-6">
         <div>
-          <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.14em]">
+          <div className="mb-2 flex items-center justify-between text-[14px] font-medium">
             <span className="text-[var(--cm-positive)]">
               Positive {formatPercent(stats.positiveRate)}
             </span>
@@ -53,81 +47,74 @@ export function SentimentBalanceBars() {
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${stats.positiveRate}%` }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-              className="h-full bg-[#32886F]"
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="h-full bg-[var(--cm-positive)]"
             />
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${stats.negativeRate}%` }}
-              transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
-              className="h-full bg-[#CB5050]"
+              transition={{ duration: 0.5, delay: 0.05, ease: "easeOut" }}
+              className="h-full bg-[var(--cm-negative)]"
             />
           </div>
         </div>
 
-        {/* Positive row */}
         <div className="space-y-2 border-t border-[var(--cm-border)] pt-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--cm-ink)]">
-              Positive Sentiment Strength
+            <span className="text-[15px] font-medium text-[var(--cm-ink)]">
+              Positive Reviews
             </span>
-            <span className="tabular-nums font-editorial text-2xl font-medium text-[var(--cm-positive)]">
+            <span className="tabular-nums font-editorial text-[26px] font-semibold text-[var(--cm-positive)]">
               {stats.positive}
             </span>
           </div>
-          <div className="h-1.5 w-full bg-[var(--cm-surface-sunken)]">
+          <div className="h-2 w-full bg-[var(--cm-surface-sunken)]">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${metrics.posAvgConf}%` }}
-              transition={{ duration: 0.65, ease: "easeOut" }}
-              className="h-full bg-[#32886F]"
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="h-full bg-[var(--cm-positive)]"
             />
           </div>
-          <div className="flex justify-between text-[11px] text-[var(--cm-ink-secondary)] tabular-nums">
-            <span>Mean confidence</span>
+          <div className="flex justify-between text-[14px] text-[var(--cm-ink-secondary)] tabular-nums">
+            <span>Average confidence</span>
             <span>{formatPercent(metrics.posAvgConf)}</span>
           </div>
         </div>
 
-        {/* Negative row */}
         <div className="space-y-2 border-t border-[var(--cm-border)] pt-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--cm-ink)]">
-              Negative Sentiment Strength
+            <span className="text-[15px] font-medium text-[var(--cm-ink)]">
+              Negative Reviews
             </span>
-            <span className="tabular-nums font-editorial text-2xl font-medium text-[var(--cm-negative)]">
+            <span className="tabular-nums font-editorial text-[26px] font-semibold text-[var(--cm-negative)]">
               {stats.negative}
             </span>
           </div>
-          <div className="h-1.5 w-full bg-[var(--cm-surface-sunken)]">
+          <div className="h-2 w-full bg-[var(--cm-surface-sunken)]">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${metrics.negAvgConf}%` }}
-              transition={{ duration: 0.65, delay: 0.08, ease: "easeOut" }}
-              className="h-full bg-[#CB5050]"
+              transition={{ duration: 0.5, delay: 0.05, ease: "easeOut" }}
+              className="h-full bg-[var(--cm-negative)]"
             />
           </div>
-          <div className="flex justify-between text-[11px] text-[var(--cm-ink-secondary)] tabular-nums">
-            <span>Mean confidence</span>
+          <div className="flex justify-between text-[14px] text-[var(--cm-ink-secondary)] tabular-nums">
+            <span>Average confidence</span>
             <span>{formatPercent(metrics.negAvgConf)}</span>
           </div>
         </div>
       </div>
 
-      {/* Summary footer line */}
-      <div className="grid grid-cols-2 divide-x divide-[var(--cm-border)] border-t border-[var(--cm-border)] pt-3.5 text-xs">
-        <div className="pr-3">
-          <span className="block text-[10px] uppercase tracking-[0.16em] text-[var(--cm-muted)]">
-            High Certainty (≥85%)
-          </span>
+      <div className="grid grid-cols-2 divide-x divide-[var(--cm-border)] border-t border-[var(--cm-border)] pt-3.5 text-[14px]">
+        <div className="pr-4">
+          <span className="block text-[var(--cm-ink-secondary)]">High Confidence (≥85%)</span>
           <span className="mt-1 block tabular-nums font-medium text-[var(--cm-ink)]">
-            {metrics.highConf} reviews ({formatPercent(metrics.highConfShare, 0)})
+            {metrics.highConf} ({formatPercent(metrics.highConfShare, 0)})
           </span>
         </div>
-        <div className="pl-3">
-          <span className="block text-[10px] uppercase tracking-[0.16em] text-[var(--cm-muted)]">
-            Nuanced / Mixed (&lt;70%)
-          </span>
+        <div className="pl-4">
+          <span className="block text-[var(--cm-ink-secondary)]">Mixed (&lt;70%)</span>
           <span className="mt-1 block tabular-nums font-medium text-[var(--cm-ink)]">
             {metrics.borderline} reviews
           </span>

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Check, Download, Moon, RotateCcw, Sun, Trash2 } from "lucide-react";
 import {
   ActionButton,
-  DemoNotice,
+  DemoBadge,
   SectionHeading,
 } from "@/components/ui/EditorialPrimitives";
 import { useReviews } from "@/context/ReviewContext";
@@ -30,48 +30,37 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1000px] space-y-10 px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
-      <SectionHeading
-        index="05"
-        eyebrow="Desk Preferences"
-        title="Profile &amp; Settings"
-        description="Manage editorial appearance, browser-local history behavior, and inspect the future Python ML API connection configuration."
-      />
+    <div className="cm-container space-y-10 py-8 sm:py-10">
+      <SectionHeading asPage title="Settings" />
 
       {notice && (
         <div
           role="status"
-          className="flex items-center gap-2 border-l-2 border-[#32886F] bg-[var(--cm-positive-tint)] px-4 py-3 text-xs text-[var(--cm-positive)]"
+          className="flex items-center gap-2 border-l-2 border-[var(--cm-positive)] bg-[var(--cm-positive-tint)] px-4 py-3 text-[14px] text-[var(--cm-positive)]"
         >
-          <Check className="h-3.5 w-3.5" />
+          <Check className="h-4 w-4" />
           <span>{notice}</span>
         </div>
       )}
 
       {/* Appearance */}
       <section className="space-y-4 border-b border-[var(--cm-border)] pb-8">
-        <div>
-          <h2 className="font-editorial text-xl font-medium text-[var(--cm-ink)]">
-            Appearance
-          </h2>
-          <p className="mt-1 text-xs text-[var(--cm-ink-secondary)]">
-            Choose between the Warm Ivory daylight edition and Dark Charcoal
-            screening room mode.
-          </p>
-        </div>
+        <h2 className="font-editorial text-[22px] font-medium text-[var(--cm-ink)]">
+          Appearance
+        </h2>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             {
               mode: "light" as const,
-              title: "Warm Ivory (Light)",
-              desc: "Editorial paper canvas #F5F3EE with charcoal ink.",
+              title: "Light Mode",
+              desc: "Warm ivory background with dark ink.",
               icon: Sun,
             },
             {
               mode: "dark" as const,
-              title: "Dark Charcoal (Dark)",
-              desc: "Screening room canvas #151719 with ivory typography.",
+              title: "Dark Mode",
+              desc: "Charcoal background with high-contrast text.",
               icon: Moon,
             },
           ].map((item) => {
@@ -86,15 +75,15 @@ export default function SettingsPage() {
                   "flex cursor-pointer items-start gap-4 border p-4 text-left transition-colors",
                   active
                     ? "border-[#EAB54A] bg-[var(--cm-amber-tint)]"
-                    : "border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] hover:border-[var(--cm-ink)]"
+                    : "border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] hover:border-[var(--cm-border-strong)]"
                 )}
               >
-                <Icon className="mt-0.5 h-5 w-5 text-[var(--cm-ink)]" strokeWidth={1.5} />
+                <Icon className="mt-0.5 h-5 w-5 text-[var(--cm-ink)]" strokeWidth={1.6} />
                 <div>
-                  <p className="text-sm font-medium text-[var(--cm-ink)]">
+                  <p className="text-[16px] font-medium text-[var(--cm-ink)]">
                     {item.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-[var(--cm-ink-secondary)]">
+                  <p className="mt-0.5 text-[14px] text-[var(--cm-ink-secondary)]">
                     {item.desc}
                   </p>
                 </div>
@@ -104,26 +93,20 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* Workspace preferences */}
+      {/* Preferences */}
       <section className="space-y-4 border-b border-[var(--cm-border)] pb-8">
-        <div>
-          <h2 className="font-editorial text-xl font-medium text-[var(--cm-ink)]">
-            Analysis &amp; History Defaults
-          </h2>
-          <p className="mt-1 text-xs text-[var(--cm-ink-secondary)]">
-            Stored locally in your browser via Local Storage.
-          </p>
-        </div>
+        <h2 className="font-editorial text-[22px] font-medium text-[var(--cm-ink)]">
+          Preferences
+        </h2>
 
-        <div className="divide-y divide-[var(--cm-border)] border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)]">
-          <div className="flex items-center justify-between gap-4 p-4">
+        <div className="max-w-3xl divide-y divide-[var(--cm-border)] border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)]">
+          <div className="flex items-center justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-medium text-[var(--cm-ink)]">
-                Auto-save analyzed reviews to history
+              <p className="text-[16px] font-medium text-[var(--cm-ink)]">
+                Auto-save analyzed reviews
               </p>
-              <p className="text-xs text-[var(--cm-ink-secondary)]">
-                Append every single-review prediction automatically into the
-                Review History timeline.
+              <p className="text-[14px] text-[var(--cm-ink-secondary)]">
+                Add each analyzed review to Review History automatically.
               </p>
             </div>
             <input
@@ -133,19 +116,18 @@ export default function SettingsPage() {
                 updatePreferences({ autoSaveToHistory: e.target.checked });
                 flash("Preferences updated.");
               }}
-              aria-label="Auto-save analyzed reviews to history"
+              aria-label="Auto-save analyzed reviews"
               className="h-4 w-4 cursor-pointer accent-[#EAB54A]"
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 p-4">
+          <div className="flex items-center justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-medium text-[var(--cm-ink)]">
-                Default Review History layout
+              <p className="text-[16px] font-medium text-[var(--cm-ink)]">
+                Default history view
               </p>
-              <p className="text-xs text-[var(--cm-ink-secondary)]">
-                Choose whether the archive opens as a 35mm film-strip timeline or
-                a table.
+              <p className="text-[14px] text-[var(--cm-ink-secondary)]">
+                Choose how Review History opens.
               </p>
             </div>
             <select
@@ -155,59 +137,46 @@ export default function SettingsPage() {
                 updatePreferences({
                   defaultHistoryView: e.target.value as "timeline" | "table",
                 });
-                flash("Default history view saved.");
+                flash("Default view saved.");
               }}
-              className="border border-[var(--cm-border)] bg-[var(--cm-surface)] px-3 py-1.5 text-xs text-[var(--cm-ink)]"
+              className="rounded-[2px] border border-[var(--cm-border-strong)] bg-[var(--cm-surface)] px-3.5 py-2 text-[14px] text-[var(--cm-ink)]"
             >
-              <option value="timeline">Film-Strip Timeline</option>
-              <option value="table">Table View</option>
+              <option value="table">Table</option>
+              <option value="timeline">Timeline</option>
             </select>
           </div>
         </div>
       </section>
 
-      {/* API Integration Readiness */}
+      {/* API Status */}
       <section className="space-y-4 border-b border-[var(--cm-border)] pb-8">
-        <div>
-          <h2 className="font-editorial text-xl font-medium text-[var(--cm-ink)]">
-            Future Python ML Backend Integration
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-editorial text-[22px] font-medium text-[var(--cm-ink)]">
+            API Status
           </h2>
-          <p className="mt-1 text-xs text-[var(--cm-ink-secondary)]">
-            All requests are centralized inside{" "}
-            <code>src/services/api.ts</code> and controlled via environment
-            variables.
-          </p>
+          <DemoBadge label={apiConfig.useMock ? "Demo Mode" : "Live API"} />
         </div>
 
-        <DemoNotice
-          label={apiConfig.useMock ? "Mock Mode Active" : "Live API Configured"}
-          message={
-            apiConfig.useMock
-              ? "Set NEXT_PUBLIC_API_BASE_URL and NEXT_PUBLIC_USE_MOCK_API=false in frontend/.env.local when your FastAPI or Flask service is ready."
-              : `Requests are routed to ${apiConfig.baseUrl}`
-          }
-        />
-
-        <div className="grid grid-cols-1 gap-px border border-[var(--cm-border)] bg-[var(--cm-border)] text-xs sm:grid-cols-3">
+        <div className="grid max-w-3xl grid-cols-1 gap-px border border-[var(--cm-border)] bg-[var(--cm-border)] text-[14px] sm:grid-cols-3">
           <div className="bg-[var(--cm-surface-elevated)] p-4">
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-[var(--cm-muted)]">
+            <span className="block text-[13px] text-[var(--cm-ink-secondary)]">
               API Base URL
             </span>
-            <span className="mt-1 block font-mono text-[var(--cm-ink)]">
+            <span className="mt-1 block truncate font-mono text-[var(--cm-ink)]">
               {apiConfig.baseUrl || "Not configured"}
             </span>
           </div>
           <div className="bg-[var(--cm-surface-elevated)] p-4">
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-[var(--cm-muted)]">
-              Runtime Mode
+            <span className="block text-[13px] text-[var(--cm-ink-secondary)]">
+              Mode
             </span>
             <span className="mt-1 block font-mono text-[var(--cm-amber-ink)]">
-              {apiConfig.useMock ? "MOCK_DEMO" : "REMOTE_API"}
+              {apiConfig.useMock ? "DEMO" : "LIVE"}
             </span>
           </div>
           <div className="bg-[var(--cm-surface-elevated)] p-4">
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-[var(--cm-muted)]">
-              Request Timeout
+            <span className="block text-[13px] text-[var(--cm-ink-secondary)]">
+              Timeout
             </span>
             <span className="mt-1 block font-mono tabular-nums text-[var(--cm-ink)]">
               {apiConfig.timeoutMs} ms
@@ -216,15 +185,14 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* Local Data Management */}
+      {/* Local Data */}
       <section className="space-y-4">
         <div>
-          <h2 className="font-editorial text-xl font-medium text-[var(--cm-ink)]">
-            Local Archive Storage
+          <h2 className="font-editorial text-[22px] font-medium text-[var(--cm-ink)]">
+            Local Storage
           </h2>
-          <p className="mt-1 text-xs text-[var(--cm-ink-secondary)]">
-            Currently holding <span className="tabular-nums font-medium">{reviews.length}</span>{" "}
-            review entries in browser Local Storage.
+          <p className="mt-1 text-[15px] text-[var(--cm-ink-secondary)]">
+            {reviews.length} reviews stored locally in your browser.
           </p>
         </div>
 
@@ -234,29 +202,29 @@ export default function SettingsPage() {
             onClick={() => exportHistoryToCsv(reviews)}
             disabled={reviews.length === 0}
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>Export Archive CSV</span>
+            <Download className="h-4 w-4" />
+            <span>Export CSV</span>
           </ActionButton>
           <ActionButton
             variant="outline"
             onClick={() => {
               resetDemoData();
-              flash("Curated demonstration reviews restored.");
+              flash("Demo reviews restored.");
             }}
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" />
             <span>Restore Demo Data</span>
           </ActionButton>
           <ActionButton
             variant="danger"
             onClick={() => {
               clearAllReviews();
-              flash("Local review archive cleared.");
+              flash("Local review history cleared.");
             }}
             disabled={reviews.length === 0}
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>Clear Archive</span>
+            <Trash2 className="h-4 w-4" />
+            <span>Clear History</span>
           </ActionButton>
         </div>
       </section>

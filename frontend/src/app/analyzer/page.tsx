@@ -1,13 +1,18 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AlertCircle, ArrowRight, RotateCcw, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, RotateCcw } from "lucide-react";
 import { ResultPanel } from "@/components/analyzer/ResultPanel";
-import { ActionButton, SectionHeading } from "@/components/ui/EditorialPrimitives";
+import {
+  ActionButton,
+  DemoBadge,
+  SectionHeading,
+} from "@/components/ui/EditorialPrimitives";
 import { useReviews } from "@/context/ReviewContext";
 import { EXAMPLE_REVIEWS } from "@/data/mockReviews";
 import { useSentiment } from "@/hooks/useSentiment";
 import { cn } from "@/lib/utils";
+import { apiConfig } from "@/services/api";
 
 const MAX_CHARS = 2500;
 
@@ -49,52 +54,47 @@ export default function AnalyzerPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-8 px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
+    <div className="cm-container space-y-8 py-8 sm:py-10">
       <SectionHeading
-        index="01"
-        eyebrow="Live Studio · Split-Screen Desk"
-        title="Sentiment Analyzer"
-        description="Compose or paste a film critique to inspect simulated polarity probabilities, confidence certainty, and influential vocabulary."
+        asPage
+        title="Review Analyzer"
+        badge={apiConfig.useMock ? <DemoBadge label="Demo Mode" /> : undefined}
       />
 
-      {/* Split-screen workspace */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-        {/* Left panel: Editorial Writing Studio */}
         <form
           onSubmit={handleAnalyze}
-          className="flex flex-col justify-between space-y-7 lg:col-span-6"
+          className="flex flex-col justify-between space-y-6 lg:col-span-6"
           noValidate
         >
           <div className="space-y-6">
-            {/* Movie title field */}
             <div>
               <label
                 htmlFor="movie-title"
-                className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--cm-muted)]"
+                className="block text-[15px] font-medium text-[var(--cm-ink)] sm:text-[16px]"
               >
-                Film Title
+                Movie Name
               </label>
               <input
                 id="movie-title"
                 type="text"
                 value={movieTitle}
                 onChange={(e) => setMovieTitle(e.target.value)}
-                placeholder="e.g., In the Mood for Love"
+                placeholder="Enter movie name"
                 maxLength={120}
-                className="mt-2 w-full border-0 border-b border-[var(--cm-border-strong)] bg-transparent px-0 py-2.5 font-editorial text-2xl text-[var(--cm-ink)] placeholder:text-[var(--cm-muted)]/60 focus:border-[#EAB54A] focus:outline-none"
+                className="mt-2 w-full rounded-[2px] border border-[var(--cm-border-strong)] bg-[var(--cm-surface-elevated)] px-4 py-3 text-[16px] text-[var(--cm-ink)] placeholder:text-[var(--cm-ink-secondary)]/80 focus:border-[#EAB54A] focus:outline-none"
               />
             </div>
 
-            {/* Large editorial review writing area */}
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="review-text"
-                  className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--cm-muted)]"
+                  className="block text-[15px] font-medium text-[var(--cm-ink)] sm:text-[16px]"
                 >
-                  Review Dispatch
+                  Movie Review
                 </label>
-                <span className="tabular-nums text-[11px] text-[var(--cm-muted)]">
+                <span className="tabular-nums text-[14px] text-[var(--cm-ink-secondary)]">
                   {wordCount} {wordCount === 1 ? "word" : "words"} ·{" "}
                   <span
                     className={cn(
@@ -114,24 +114,22 @@ export default function AnalyzerPage() {
                   setReviewText(e.target.value.slice(0, MAX_CHARS));
                   if (error) setError(null);
                 }}
-                rows={10}
-                placeholder="Write or paste a movie review here. Notice how phrasing like “not dull”, “painfully unfunny”, or “unforgettable cinematography” shifts the predicted sentiment..."
-                className="mt-2.5 w-full resize-y rounded-none border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] p-5 text-[15px] leading-[1.75] text-[var(--cm-ink)] placeholder:text-[var(--cm-muted)]/75 focus:border-[#EAB54A] focus:outline-none"
+                rows={9}
+                placeholder="Write or paste a movie review here..."
+                className="mt-2 w-full resize-y rounded-[2px] border border-[var(--cm-border-strong)] bg-[var(--cm-surface-elevated)] p-4 text-[16px] leading-relaxed text-[var(--cm-ink)] placeholder:text-[var(--cm-ink-secondary)]/80 focus:border-[#EAB54A] focus:outline-none"
               />
             </div>
 
-            {/* Error state */}
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 border-l-2 border-[#CB5050] bg-[var(--cm-negative-tint)] px-4 py-3 text-xs text-[var(--cm-negative)]"
+                className="flex items-start gap-2.5 border-l-2 border-[var(--cm-negative)] bg-[var(--cm-negative-tint)] px-4 py-3 text-[14px] text-[var(--cm-negative)]"
               >
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Action bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--cm-border)] pb-6">
               <div className="flex flex-wrap items-center gap-3">
                 <ActionButton
@@ -140,9 +138,8 @@ export default function AnalyzerPage() {
                   size="lg"
                   disabled={loading}
                 >
-                  <Sparkles className="h-4 w-4" strokeWidth={1.75} />
                   <span>{loading ? "Analyzing…" : "Analyze Review"}</span>
-                  {!loading && <ArrowRight className="h-3.5 w-3.5" />}
+                  {!loading && <ArrowRight className="h-4 w-4" />}
                 </ActionButton>
                 <ActionButton
                   type="button"
@@ -151,48 +148,42 @@ export default function AnalyzerPage() {
                   onClick={handleReset}
                   disabled={loading && !reviewText}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-4 w-4" />
                   <span>Clear</span>
                 </ActionButton>
               </div>
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--cm-muted)]">
-                {preferences.autoSaveToHistory
-                  ? "Auto-save enabled"
-                  : "Manual history mode"}
+              <span className="text-[14px] text-[var(--cm-ink-secondary)]">
+                {preferences.autoSaveToHistory ? "Auto-save on" : "Auto-save off"}
               </span>
             </div>
           </div>
 
-          {/* Example reviews */}
           <div className="space-y-3">
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--cm-muted)]">
-              Try an Editorial Example
+            <p className="text-[15px] font-medium text-[var(--cm-ink)]">
+              Sample Reviews
             </p>
-            <div className="grid grid-cols-1 divide-y divide-[var(--cm-border)] border border-[var(--cm-border)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-              {EXAMPLE_REVIEWS.map((preset, idx) => (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {EXAMPLE_REVIEWS.map((preset) => (
                 <button
                   key={preset.movieTitle}
                   type="button"
                   onClick={() => handlePreset(preset)}
-                  className={cn(
-                    "group cursor-pointer p-4 text-left transition-colors hover:bg-[var(--cm-surface-elevated)]",
-                    idx >= 2 && "sm:border-t sm:border-[var(--cm-border)]"
-                  )}
+                  className="cursor-pointer rounded-[2px] border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] p-3.5 text-left transition-colors hover:border-[#EAB54A]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-editorial text-base font-medium text-[var(--cm-ink)] group-hover:text-[var(--cm-amber-ink)]">
+                    <span className="text-[15px] font-medium text-[var(--cm-ink)]">
                       {preset.movieTitle}
                     </span>
                     <span
                       className={cn(
-                        "h-1.5 w-1.5 shrink-0 rounded-full",
-                        preset.tone === "positive" && "bg-[#32886F]",
-                        preset.tone === "negative" && "bg-[#CB5050]",
+                        "h-2 w-2 shrink-0 rounded-full",
+                        preset.tone === "positive" && "bg-[var(--cm-positive)]",
+                        preset.tone === "negative" && "bg-[var(--cm-negative)]",
                         preset.tone === "mixed" && "bg-[#EAB54A]"
                       )}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-[var(--cm-muted)]">
+                  <p className="mt-1 text-[13px] text-[var(--cm-ink-secondary)]">
                     {preset.label}
                   </p>
                 </button>
@@ -201,7 +192,6 @@ export default function AnalyzerPage() {
           </div>
         </form>
 
-        {/* Right panel: Dynamic Result Surface */}
         <div className="lg:col-span-6">
           <ResultPanel
             movieTitle={movieTitle}

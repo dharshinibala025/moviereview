@@ -14,14 +14,15 @@ interface ProbabilityRingProps {
 export function ProbabilityRing({
   confidence,
   sentiment,
-  size = 188,
-  strokeWidth = 9,
+  size = 176,
+  strokeWidth = 10,
 }: ProbabilityRingProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, confidence));
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
-  const accentColor = sentiment === "positive" ? "#32886F" : "#CB5050";
+  const accentColor =
+    sentiment === "positive" ? "var(--cm-positive)" : "var(--cm-negative)";
 
   return (
     <div
@@ -54,27 +55,24 @@ export function ProbabilityRing({
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--cm-muted)]">
-          Confidence
+        <span className="text-[13px] font-medium text-[var(--cm-ink-secondary)]">
+          Confidence Score
         </span>
         <motion.span
           key={`${sentiment}-${clamped}`}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="mt-1 font-editorial tabular-nums text-[40px] font-medium leading-none tracking-[-0.025em]"
+          transition={{ duration: 0.3 }}
+          className="mt-1 font-editorial tabular-nums text-[36px] font-semibold leading-none tracking-[-0.02em]"
           style={{ color: accentColor }}
         >
           {clamped.toFixed(1)}%
         </motion.span>
-        <span className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--cm-ink-secondary)]">
-          {sentiment === "positive" ? "Acclaim Index" : "Critical Index"}
-        </span>
       </div>
     </div>
   );

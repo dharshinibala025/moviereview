@@ -19,29 +19,29 @@ export function BulkSummaryStrip({
   avgConfidence,
 }: BulkSummaryStripProps) {
   const stats = [
-    { label: "Total Rows", value: total, color: "text-[var(--cm-ink)]" },
+    { label: "Total Reviews", value: total, color: "text-[var(--cm-ink)]" },
     { label: "Positive", value: positive, color: "text-[var(--cm-positive)]" },
     { label: "Negative", value: negative, color: "text-[var(--cm-negative)]" },
     {
-      label: "Mean Confidence",
+      label: "Avg. Confidence",
       value: completed > 0 ? formatPercent(avgConfidence) : "—",
       color: "text-[var(--cm-amber-ink)]",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 divide-y divide-[var(--cm-border)] border-b border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+    <div className="grid grid-cols-2 divide-y divide-[var(--cm-border)] border border-[var(--cm-border)] bg-[var(--cm-surface-elevated)] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
       {stats.map((stat) => (
         <div
           key={stat.label}
           className="p-5 odd:border-r odd:border-[var(--cm-border)] lg:odd:border-r-0"
         >
-          <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--cm-muted)]">
+          <span className="block text-[14px] font-medium text-[var(--cm-ink-secondary)]">
             {stat.label}
           </span>
           <span
             className={cn(
-              "mt-2 block font-editorial tabular-nums text-3xl font-medium",
+              "mt-2 block font-editorial tabular-nums text-[34px] font-semibold leading-none sm:text-[38px]",
               stat.color
             )}
           >

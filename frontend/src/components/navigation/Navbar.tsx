@@ -47,13 +47,8 @@ export function CineMoodLogo({ className }: { className?: string }) {
         <circle cx="16" cy="16" r="4.5" stroke="#EAB54A" strokeWidth="1.75" />
         <circle cx="16" cy="16" r="1.4" fill="#EAB54A" />
       </svg>
-      <span className="flex flex-col leading-none">
-        <span className="font-editorial text-[19px] font-semibold tracking-[-0.02em] text-[var(--cm-ink)]">
-          CineMood
-        </span>
-        <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[var(--cm-muted)]">
-          Editorial Intelligence
-        </span>
+      <span className="font-editorial text-[28px] font-semibold leading-none tracking-[-0.02em] text-[var(--cm-ink)]">
+        CineMood
       </span>
     </span>
   );
@@ -75,7 +70,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--cm-border)] bg-[var(--cm-surface)]">
-      <div className="mx-auto flex h-[68px] max-w-[1380px] items-center justify-between px-4 sm:px-6 lg:px-10">
+      <div className="flex h-[75px] w-full items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
           href="/"
@@ -88,7 +83,7 @@ export function Navbar() {
         {/* Desktop horizontal nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden h-full items-center gap-1 lg:flex"
+          className="hidden h-full items-center gap-7 lg:flex xl:gap-9"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
@@ -97,10 +92,10 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative flex h-full items-center px-3.5 text-[13px] tracking-[0.01em] transition-colors duration-150",
+                  "relative flex h-full items-center whitespace-nowrap text-[16px] font-medium tracking-[0.01em] transition-colors duration-150 xl:text-[17px]",
                   active
-                    ? "font-medium text-[var(--cm-ink)]"
-                    : "font-normal text-[var(--cm-ink-secondary)] hover:text-[var(--cm-ink)]"
+                    ? "text-[var(--cm-ink)]"
+                    : "text-[var(--cm-ink-secondary)] hover:text-[var(--cm-ink)]"
                 )}
               >
                 <span>{item.label}</span>
@@ -108,7 +103,7 @@ export function Navbar() {
                   <motion.span
                     layoutId="active-nav-indicator"
                     transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                    className="absolute right-3.5 bottom-0 left-3.5 h-[2px] bg-[#EAB54A]"
+                    className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#EAB54A]"
                   />
                 )}
               </Link>
