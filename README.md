@@ -28,6 +28,14 @@
 
 ---
 
+## 🎥 Demo Video
+
+<video src="docs/demo/cinemood-demo.mp4" controls width="100%"></video>
+
+> If the inline player does not load in your viewer, **[▶ Download / Watch `cinemood-demo.mp4`](docs/demo/cinemood-demo.mp4)**.
+
+---
+
 ## 📸 Screenshots
 
 | Overview (Cinema Hero & KPIs) | Review Analyzer (Voice Input & Verdict) |
@@ -37,8 +45,6 @@
 | Review History & CSV Export |
 | :---: |
 | ![Review History](docs/images/history.png) |
-
-> **Demo Video:** Place your walkthrough recording at [`docs/demo/cinemood-demo.mp4`](docs/demo/cinemood-demo.mp4) (or drag-and-drop an `.mp4` directly into GitHub's README editor for inline playback)."D:\movierw\moviereview\docs\demo\Screen Recording 2027-01-02 220225.mp4"
 
 ---
 
